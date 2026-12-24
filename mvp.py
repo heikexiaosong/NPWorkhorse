@@ -4,6 +4,7 @@ import asyncio
 import os
 import sys
 
+from dotenv import load_dotenv
 from google.antigravity import Agent, LocalAgentConfig
 
 
@@ -46,10 +47,12 @@ async def interactive_loop(agent: Agent) -> None:
 
 
 async def main() -> None:
+    load_dotenv()
+
     if not os.getenv("GEMINI_API_KEY"):
         print(
             "未检测到环境变量 GEMINI_API_KEY。\n"
-            "请在运行前设置（PowerShell 示例）：\n"
+            "请复制 .env.example 为 .env 并填入密钥，或在运行前设置环境变量（PowerShell 示例）：\n"
             '  $env:GEMINI_API_KEY = "your_api_key_here"\n'
             "或在 macOS/Linux 下执行：\n"
             '  export GEMINI_API_KEY="your_api_key_here"',

@@ -1,6 +1,8 @@
 # NPWorkhorse
 Nuclear-Powered Workhorse
 
+**Endless energy. Relentless execution. Your Ultimate Workhorse.**
+
 ## Google Antigravity SDK 最小 AI MVP
 
 使用 `google-antigravity` Python SDK 搭建的最小流式对话 MVP，支持单次提问和终端多轮对话。
@@ -20,7 +22,13 @@ pip install -r requirements.txt
 
 ### 配置环境变量
 
-参考 `.env.example`，在当前终端中设置 `GEMINI_API_KEY`：
+方式一：复制 `.env.example` 为 `.env` 并填入你的 `GEMINI_API_KEY`（`mvp.py` 启动时会自动加载 `.env`）：
+
+```powershell
+Copy-Item .env.example .env
+```
+
+方式二：直接在当前终端中设置环境变量：
 
 ```powershell
 $env:GEMINI_API_KEY = "your_api_key_here"

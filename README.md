@@ -10,7 +10,7 @@ Nuclear-Powered Workhorse
 ### 前置条件
 
 - Python 3.10+
-- Gemini API Key（可在 Google AI Studio 获取）
+- 智谱 GLM API Key（可在 https://open.bigmodel.cn/ 获取）
 
 ### 安装依赖
 
@@ -22,16 +22,24 @@ pip install -r requirements.txt
 
 ### 配置环境变量
 
-方式一：复制 `.env.example` 为 `.env` 并填入你的 `GEMINI_API_KEY`（`mvp.py` 启动时会自动加载 `.env`）：
+方式一：复制 `.env.example` 为 `.env` 并填入你的 `GLM_API_KEY`（`mvp.py` 启动时会自动加载 `.env`）：
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
+可在 `.env` 中按需调整模型与接口地址：
+
+```env
+GLM_API_KEY=your_glm_api_key_here
+GLM_BASE_URL=https://open.bigmodel.cn/api/paas/v4
+GLM_MODEL=glm-4.5-flash
+```
+
 方式二：直接在当前终端中设置环境变量：
 
 ```powershell
-$env:GEMINI_API_KEY = "your_api_key_here"
+$env:GLM_API_KEY = "your_glm_api_key_here"
 ```
 
 ### 运行
@@ -61,5 +69,6 @@ python mvp.py "用三句话介绍 NPWorkhorse 项目"
 
 ### 说明
 
+- `google-antigravity 0.1.24` 的 `LocalOpenAIAgentConfig` 仅转发 `model` 与 `base_url`（不直接透传 `api_key` / 自定义请求头），因此 `glm_proxy.py` 会在本地 `127.0.0.1` 随机端口启动一个临时透传代理，自动注入 `Authorization: Bearer <GLM_API_KEY>` 并将响应流式转发回 SDK。
 - `mvp.py` 已将工作区绑定到当前目录（`workspaces=[str(Path.cwd().resolve())]`），并同时启用 SDK 内置工具与自定义基础工具。
-- 如需进一步收紧/放开执行权限（如命令确认、仅限工作区写入），可在 `LocalAgentConfig` 中传入 `policies=[...]`（参考 `google.antigravity.hooks.policy`）。
+- 如需进一步收紧/放开执行权限（如命令确认、仅限工作区写入），可在 `LocalOpenAIAgentConfig` 中传入 `policies=[...]`（参考 `google.antigravity.hooks.policy`）。

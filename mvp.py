@@ -10,10 +10,13 @@ from google.antigravity import (
     Agent,
     BuiltinTools,
     CapabilitiesConfig,
-    LocalAgentConfig,
+    LocalOpenAIAgentConfig,
 )
 
+from glm_proxy import DEFAULT_GLM_BASE_URL, local_glm_proxy
 from tools import BASIC_TOOLS
+
+DEFAULT_GLM_MODEL = "glm-4.5-flash"
 
 BUILTIN_AGENT_TOOLS = [
     # 文件与代码探索
@@ -31,9 +34,11 @@ BUILTIN_AGENT_TOOLS = [
 ]
 
 
-def build_config() -> LocalAgentConfig:
-    """Create an agent configuration with SDK built-in and custom tools enabled."""
-    return LocalAgentConfig(
+def build_config(base_url: str, model: str) -> LocalOpenAIAgentConfig:
+    """Create an agent configuration backed by GLM with built-in and custom tools."""
+    return LocalOpenAIAgentConfig(
+        model=model,
+        base_url=base_url,
         system_instructions=(
             "You are a concise, helpful AI assistant inside the NPWorkhorse MVP. "
             "Use the built-in agent tools and custom tools when you need to inspect "
@@ -78,23 +83,28 @@ async def interactive_loop(agent: Agent) -> None:
 async def main() -> None:
     load_dotenv()
 
-    if not os.getenv("GEMINI_API_KEY"):
+    glm_api_key = os.getenv("GLM_API_KEY")
+    if not glm_api_key:
         print(
-            "未检测到环境变量 GEMINI_API_KEY。\n"
-            "请复制 .env.example 为 .env 并填入密钥，或在运行前设置环境变量（PowerShell 示例）：\n"
-            '  $env:GEMINI_API_KEY = "your_api_key_here"\n'
+            "未检测到环境变量 GLM_API_KEY。\n"
+            "请在 .env 中填入智谱 GLM API Key，或在运行前设置环境变量（PowerShell 示例）：\n"
+            '  $env:GLM_API_KEY = "your_glm_api_key_here"\n'
             "或在 macOS/Linux 下执行：\n"
-            '  export GEMINI_API_KEY="your_api_key_here"',
+            '  export GLM_API_KEY="your_glm_api_key_here"',
             file=sys.stderr,
         )
         sys.exit(1)
 
-    config = build_config()
-    async with Agent(config) as agent:
-        if len(sys.argv) > 1:
-            await ask_once(agent, " ".join(sys.argv[1:]))
-        else:
-            await interactive_loop(agent)
+    glm_base_url = os.getenv("GLM_BASE_URL", DEFAULT_GLM_BASE_URL)
+    glm_model = os.getenv("GLM_MODEL", DEFAULT_GLM_MODEL)
+
+    with local_glm_proxy(api_key=glm_api_key, upstream_base_url=glm_base_url) as proxy_url:
+        config = build_config(base_url=proxy_url, model=glm_model)
+        async with Agent(config) as agent:
+            if len(sys.argv) > 1:
+                await ask_once(agent, " ".join(sys.argv[1:]))
+            else:
+                await interactive_loop(agent)
 
 
 if __name__ == "__main__":

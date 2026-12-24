@@ -42,6 +42,17 @@ GLM_MODEL=glm-4.5-flash
 $env:GLM_API_KEY = "your_glm_api_key_here"
 ```
 
+### 接入企业微信智能机器人（可选）
+
+在 `.env` 中配置 `WECOM_BOT_ID` 和 `WECOM_BOT_SECRET` 后，`mvp.py` 会通过 `wecom-aibot-python-sdk` 建立 WebSocket 长连接，**同时支持终端输入和企业微信文本消息作为同一个 Agent 的输入**（通过 `asyncio.Lock` 串行化多轮对话）：
+
+```env
+WECOM_BOT_ID=your_bot_id
+WECOM_BOT_SECRET=your_bot_secret
+```
+
+未配置时自动降级为仅终端模式。
+
 ### 运行
 
 ```powershell

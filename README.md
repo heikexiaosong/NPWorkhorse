@@ -44,6 +44,22 @@ python mvp.py
 python mvp.py "用三句话介绍 NPWorkhorse 项目"
 ```
 
+### 工具集
+
+#### 1. SDK 自带 Agent 工具集（`mvp.py` 中通过 `CapabilitiesConfig(enabled_tools=...)` 启用）
+
+- **文件与代码探索**：`VIEW_FILE`、`LIST_DIR`、`FIND_FILE`、`SEARCH_DIR`
+- **文件编辑与命令执行**：`CREATE_FILE`、`EDIT_FILE`、`RUN_COMMAND`
+- **联网检索**：`SEARCH_WEB`、`READ_URL_CONTENT`
+
+#### 2. 自定义基础工具集（`tools.py` 中通过 `LocalAgentConfig(tools=BASIC_TOOLS)` 注册）
+
+- `get_current_time()`：获取当前本地时间（ISO 8601）
+- `list_files(directory=".")`：列出工作区目录内容（限制在工作区内）
+- `read_text_file(path, max_chars=4000)`：读取工作区 UTF-8 文本文件（限制在工作区内并支持截断）
+- `calculate(expression)`：基于 AST 白名单的安全四则/幂运算计算器
+
 ### 说明
 
-- `mvp.py` 默认使用只读模式的 `LocalAgentConfig`，如需启用文件写入/命令执行等工具权限，可传入 `capabilities=CapabilitiesConfig()`。
+- `mvp.py` 已将工作区绑定到当前目录（`workspaces=[str(Path.cwd().resolve())]`），并同时启用 SDK 内置工具与自定义基础工具。
+- 如需进一步收紧/放开执行权限（如命令确认、仅限工作区写入），可在 `LocalAgentConfig` 中传入 `policies=[...]`（参考 `google.antigravity.hooks.policy`）。

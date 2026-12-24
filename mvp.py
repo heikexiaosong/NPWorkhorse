@@ -2,20 +2,49 @@
 
 import asyncio
 import os
+from pathlib import Path
 import sys
 
 from dotenv import load_dotenv
-from google.antigravity import Agent, LocalAgentConfig
+from google.antigravity import (
+    Agent,
+    BuiltinTools,
+    CapabilitiesConfig,
+    LocalAgentConfig,
+)
+
+from tools import BASIC_TOOLS
+
+BUILTIN_AGENT_TOOLS = [
+    # 文件与代码探索
+    BuiltinTools.VIEW_FILE,
+    BuiltinTools.LIST_DIR,
+    BuiltinTools.FIND_FILE,
+    BuiltinTools.SEARCH_DIR,
+    # 文件编辑与命令执行
+    BuiltinTools.CREATE_FILE,
+    BuiltinTools.EDIT_FILE,
+    BuiltinTools.RUN_COMMAND,
+    # 联网检索
+    BuiltinTools.SEARCH_WEB,
+    BuiltinTools.READ_URL_CONTENT,
+]
 
 
 def build_config() -> LocalAgentConfig:
-    """Create a read-only agent configuration by default for safety."""
+    """Create an agent configuration with SDK built-in and custom tools enabled."""
     return LocalAgentConfig(
         system_instructions=(
-            "You are a concise, helpful AI assistant inside the NPWorkhorse MVP."
+            "You are a concise, helpful AI assistant inside the NPWorkhorse MVP. "
+            "Use the built-in agent tools and custom tools when you need to inspect "
+            "or edit workspace files, run commands, search the web, get the current "
+            "time, or perform exact arithmetic calculations."
         ),
-        # 如需开启写入/命令执行等工具权限，可取消下行注释并导入 CapabilitiesConfig:
-        # capabilities=CapabilitiesConfig(),
+        workspaces=[str(Path.cwd().resolve())],
+        capabilities=CapabilitiesConfig(
+            enabled_tools=BUILTIN_AGENT_TOOLS,
+        ),
+        tools=BASIC_TOOLS,
     )
 
 

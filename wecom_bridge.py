@@ -3,7 +3,8 @@
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-MessageHandler = Callable[[str], Awaitable[str]]
+ProgressCallback = Callable[[str], Awaitable[None]]
+MessageHandler = Callable[[str, ProgressCallback | None], Awaitable[str]]
 
 
 def extract_text_content(frame: Any) -> str:
@@ -42,8 +43,11 @@ def create_wecom_client(
         stream_id = generate_req_id("stream")
         await ws_client.reply_stream(frame, stream_id, "思考中...", finish=False)
 
+        async def _report_progress(status_text: str) -> None:
+            await ws_client.reply_stream(frame, stream_id, status_text, finish=False)
+
         try:
-            reply = await on_text_message(content)
+            reply = await on_text_message(content, _report_progress)
             final_text = reply.strip() if reply and reply.strip() else "（无回复内容）"
         except Exception as exc:
             final_text = f"处理消息时出错：{exc}"

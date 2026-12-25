@@ -132,6 +132,11 @@ def calculate(expression: str) -> str:
         return f"错误: {exc}"
 
 
+CHAT_SAFE_TOOLS = [
+    get_current_time,
+    calculate,
+]
+
 BASIC_TOOLS = [
     get_current_time,
     list_files,
